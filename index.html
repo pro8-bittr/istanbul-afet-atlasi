@@ -21,7 +21,7 @@ footer{font-size:13px;color:#52606d;padding:16px}
 <div class="note"><strong>Harita katmanları:</strong><br>
 <label><input type="checkbox" id="fires" checked> Büyük şehir yangınları</label>
 <label><input type="checkbox" id="quakes" checked> Depremler</label>
-<p>Haritadaki işaretler araştırma prototipidir. Konumlar yaklaşık gösterilmiştir; kesin olay yeri veya merkez üssü olarak yorumlanmamalıdır.</p></div>
+<p>Haritadaki işaretler araştırma prototipidir. Konumlar yaklaşık gösterilmiştir; kesin olay yeri veya merkez üssü olarak yorumlanmamalıdır. Yangınlardaki bina sayıları kaynaklarda verilen tarihsel kayıtlardır; kaynaklar arasında sayım farklılıkları olabilir.</p></div>
 <div id="map"></div>
 <div class="note"><strong>Araştırma sorusu</strong><br>1870-1923 yılları arasında İstanbul'da meydana gelen afetler, şehrin toplumsal yapısını, ekonomik yaşamını ve nüfus hareketlerini nasıl etkilemiştir?</div>
 <footer>Bu atlas geliştirilmekte olan bir eğitim ve araştırma prototipidir. Olay kayıtları, tarihî belgeler ve akademik kaynaklarla doğrulanarak genişletilecektir. Harita altlığı © OpenStreetMap katkıcıları.</footer>
@@ -32,7 +32,21 @@ const map=L.map('map').setView([41.025,28.98],11);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
 const fires=L.layerGroup().addTo(map), quakes=L.layerGroup().addTo(map);
 L.marker([41.035,28.977]).bindPopup('<b>1870 Büyük Beyoğlu Yangını</b><br>Yangın, Beyoğlu çevresinde geniş çaplı yıkıma yol açan önemli bir kentsel afettir. Toplumsal ve ekonomik etkileri tarihî kayıtlar üzerinden araştırılmalıdır.<br><small>Konum yaklaşık gösterilmiştir.</small>').addTo(fires);
-L.marker([40.95,29.05]).bindPopup('<b>1894 İstanbul Depremi</b><br>İstanbul ve çevresinde hasara neden olan deprem. Bu işaret olayın kesin merkez üssünü değil, İstanbul bölgesini temsil eder.<br><small>Konum şematik/temsili gösterilmiştir.</small>').addTo(quakes);
+L.marker([41.01,28.97]).bindPopup('<b>10 Temmuz 1894 İstanbul Depremi</b><br>Depremde tarihî yarımadada ve çevresinde çok sayıda yapı hasar gördü. Fatih, Edirnekapı, Topkapı ve Balat ağır etkilenen semtler arasındaydı. İnsanların açık alanlara çıkması ve bazı günler dışarıda kalması dönemin toplumsal etkilerindendi. İşaret, hasar alan geniş bölgeyi temsilen konmuştur; merkez üssü değildir.<br><small>Kaynak: Ambraseys, The Marmara Sea Earthquake of 10 July 1894 (1997).</small><br><a href="https://www.persee.fr/doc/anatm_1297-8094_1997_num_7_1_948" target="_blank" rel="noopener">Akademik makaleyi aç</a>').addTo(quakes);
+
+// İBB İstanbul İtfaiyesi kronolojisindeki bina sayılarıdır.
+// Yıl ve semt bilgisi verilen kayıtların konumları yaklaşık işaretlenmiştir.
+const fireRecords = [
+  {p:[40.995,28.93],t:'1874 Samatya Yangını',n:'687 bina',d:'İBB İtfaiyesi tarihsel yangın kronolojisinde 687 binanın yandığı kaydedilir.'},
+  {p:[41.05,29.026],t:'1880 Ortaköy Yangını',n:'414 bina',d:'İBB İtfaiyesi kronolojisine göre 414 bina yanmıştır.'},
+  {p:[41.018,28.94],t:'1908 Çırçır (Fatih) Yangını',n:'1.500 bina',d:'İBB İtfaiyesi kronolojisinde 1.500 bina kaydı bulunur. İstanbul Ansiklopedisi de Çırçır yangınını 1.500 bina ile kaydeder.'},
+  {p:[41.01,28.95],t:'1911 Aksaray Yangını',n:'2.400 bina',d:'İBB İtfaiyesi kronolojisinde 2.400 bina kaydedilmiştir. Bu ölçekteki yıkım, mahalle yaşamı ve ekonomik faaliyetler açısından önemli bir araştırma konusudur.'},
+  {p:[41.03,28.95],t:'1918 Cibali-Fatih Yangını',n:'7.500 bina (İBB kaydı)',d:'İBB İtfaiyesi kronolojisinde 7.500 bina kaydedilir. Bazı akademik yayınlarda 7.500 ev ve 11.000 toplam yapı biçiminde farklı sayım verildiğinden, sayılar kaynak ve sayım birimine göre değişebilir.'},
+  {p:[41.016,28.96],t:'1918 Vefa Yangını',n:'500 bina',d:'İBB İtfaiyesi kronolojisine göre 500 bina yanmıştır.'},
+  {p:[41.03,28.93],t:'1919 Edirnekapı Yangını',n:'570 bina',d:'İBB İtfaiyesi kronolojisine göre 570 bina yanmıştır.'},
+  {p:[41.025,29.015],t:'1921 Üsküdar Yangını',n:'600 bina',d:'İBB İtfaiyesi kronolojisine göre 600 bina yanmıştır.'}
+];
+fireRecords.forEach(r => L.marker(r.p).bindPopup('<b>'+r.t+'</b><br><b>Kaydedilen hasar:</b> '+r.n+'<br>'+r.d+'<br><small>Konum yaklaşık gösterilmiştir. Bina sayıları İBB İtfaiyesi tarihsel kronolojisindendir.</small><br><a href="https://itfaiye.ibb.gov.tr/tr/istanbul-yanginlari.html" target="_blank" rel="noopener">İBB İtfaiyesi kaynağını aç</a>').addTo(fires));
 document.getElementById('fires').addEventListener('change',e=>e.target.checked?map.addLayer(fires):map.removeLayer(fires));
 document.getElementById('quakes').addEventListener('change',e=>e.target.checked?map.addLayer(quakes):map.removeLayer(quakes));
 </script>
