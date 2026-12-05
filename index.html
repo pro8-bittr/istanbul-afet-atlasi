@@ -71,7 +71,7 @@ button{cursor:pointer;background:#17324d;color:white}
 </div>
 <div class="note">
 <h2>İki afeti karşılaştır</h2>
-<p class="small-muted">Karşılaştırma, şu an atlas kayıtlarında bulunan açıklama ve kaynak bilgilerine dayanır. Kaynaklarda bulunmayan veriler tahmin edilmez.</p>
+<p class="small-muted">Seçilen iki afet; can kaybı, yaralanma, yapı hasarı, barınma, ekonomi, nüfus hareketleri ve kamu müdahalesi bakımından karşılaştırılır. Kaynakta bulunmayan veriler tahmin edilmez; kaynaklar arasındaki çelişkiler ayrıca belirtilir.</p>
 <div class="compare-grid">
 <div><label for="compareA">Birinci afet</label><select id="compareA"></select></div>
 <div><label for="compareB">İkinci afet</label><select id="compareB"></select></div>
@@ -156,6 +156,47 @@ const atlasEvents = [
  ...epidemicRecords.map(r=>({year:Number((r.t.match(/\d{4}/)||[])[0]),name:r.t,type:'Salgın',place:'İstanbul / yaklaşık bölge',p:r.p,detail:r.d,source:r.u}))
 ].filter(e=>Number.isFinite(e.year)).sort((a,b)=>a.year-b.year);
 
+// Her afet için ortak toplumsal etki ve kaynak değerlendirme alanları.
+// Bilinmeyen bilgiler özellikle boş bırakılır; tahminî değer üretilmez.
+const unknown='Kaynaklarda henüz doğrulanmış bilgi bulunamadı.';
+atlasEvents.forEach(e=>{
+ e.impact={
+  deaths:unknown, injuries:unknown, buildings:unknown, homeless:unknown,
+  economy:unknown, migration:unknown, response:unknown
+ };
+ e.sourceAssessment='Kaynak türü, kullanılan birincil belgeler ve başka çalışmalarla doğrulanma durumu ayrıca incelenmeli.';
+});
+
+// 1870 Büyük Beyoğlu Yangını: akademik çalışma ve dönemin kayıtlarından aktarılan bilgiler.
+const fire1870=atlasEvents.find(e=>e.year===1870);
+if(fire1870){
+ fire1870.impact={
+  deaths:'Resmî kaynaklarda 208 kişi olarak aktarılır.',
+  injuries:unknown,
+  buildings:'65 sokak, 163 mahalle ve 3.449 evin yandığı aktarılır.',
+  homeless:'Yangınzedeler çadırlara ve geçici barınma alanlarına yerleştirildi. Çadırlarda kayda geçen nüfus 9.034 kişidir; bu sayı toplam evsiz sayısı olarak yorumlanmamalıdır.',
+  economy:'Ev ve işyerlerinin kaybı, geçim kaynaklarının zarar görmesi ve geniş çaplı maddi kayıp. Maddi kaybın toplam tutarı kaynakta kesinleştirilmemiştir.',
+  migration:'Geçici barınma ve farklı mahallelere yerleştirme görüldü; bazı gayrimüslim ailelerin Müslüman mahallelerinde ikamet etmesi de kayıtlara yansıdı.',
+  response:'Padişah yardımı, devlet kontrolünde iane komisyonu, yurt içi ve yurt dışından bağışlar; çadır, gıda, giysi, eşya, sağlık ve barınma yardımları.',
+ };
+ fire1870.sourceAssessment='Akademik makale; Osmanlı arşiv belgeleri ve dönemin gazetelerini kullanıyor. Olayın yardım ve toplumsal etkileri için güçlü bir kaynak. Sayısal veriler farklı kayıtlarla ayrıca çapraz kontrol edilmeli.';
+}
+
+// 1894 depremi: resmî komisyon kayıtları ile sonraki yayınlarda farklı toplamlar aktarılmaktadır.
+const quake1894=atlasEvents.find(e=>e.year===1894);
+if(quake1894){
+ quake1894.impact={
+  deaths:'İane-i Musâbin Komisyonu kayıtlarında 161; bazı çalışmalarda resmî toplam 474 olarak aktarılır. Kaynaklar arasındaki fark açıklığa kavuşturulmadan tek sayı kesin kabul edilmemelidir.',
+  injuries:'Komisyon kayıtlarında 378; bazı çalışmalarda 482 olarak aktarılır. Sayılar kaynaklara göre değişmektedir.',
+  buildings:'Komisyon tespitlerinde 20.310 hane hasarlı, bunların 10.171’i ağır hasarlı olarak verilir. Bazı yayınlarda farklı kapsam ve toplamlar bulunmaktadır.',
+  homeless:'Komisyon listelerinde 3.703 kişi evsiz olarak kaydedilmiştir.',
+  economy:'Konut, dükkân, ibadethane, ulaşım ve ticari yapılardaki hasar ekonomik hayatı etkiledi. Toplam parasal kayıp için burada doğrulanmış tek bir tutar verilmemiştir.',
+  migration:'Hasar gören konutlardan dolayı geçici barınma ve yer değiştirme yaşandı; kalıcı göç miktarı bu kayıtlardan tek başına belirlenemiyor.',
+  response:'Afetzedeleri tespit etmek ve evsizlerle yaralılara yardım ulaştırmak üzere İane-i Musâbin Komisyonu kuruldu; yardım listeleri ve resmî tespitler hazırlandı.',
+ };
+ quake1894.sourceAssessment='Akademik çalışmalar ve komisyon kayıtlarına dayanan yayınlar mevcut. Basına getirilen kısıtlamalar, arşiv listelerindeki eksiklikler ve kaynaklar arasındaki sayı farklılıkları nedeniyle nicel verilerin güvenilirliği sınırlı; çelişkiler atlas üzerinde açıkça gösterilmelidir.';
+}
+
 function renderStats(){
  const types=['Yangın','Deprem','Sel / fırtına','Hortum','Salgın'];
  const counts=types.map(t=>({type:t,count:atlasEvents.filter(e=>e.type===t || (t==='Sel / fırtına' && e.type==='Sel / fırtına')).length}));
@@ -192,8 +233,14 @@ function renderComparison(){
   ['Tarih / yıl',safe(a.year),safe(b.year)],
   ['Afet türü',safe(a.type),safe(b.type)],
   ['Bölge',safe(a.place),safe(b.place)],
-  ['Kaydedilen etkiler',safe(impact(a)),safe(impact(b))],
-  ['Sayısal hasar bilgisi',safe(numeric(a)),safe(numeric(b))],
+  ['Can kaybı',safe(a.impact?.deaths||unknown),safe(b.impact?.deaths||unknown)],
+  ['Yaralanma',safe(a.impact?.injuries||unknown),safe(b.impact?.injuries||unknown)],
+  ['Yıkılan / hasar gören yapılar',safe(a.impact?.buildings||unknown),safe(b.impact?.buildings||unknown)],
+  ['Evsiz kalanlar',safe(a.impact?.homeless||unknown),safe(b.impact?.homeless||unknown)],
+  ['Ekonomik etkiler',safe(a.impact?.economy||unknown),safe(b.impact?.economy||unknown)],
+  ['Göç ve nüfus hareketleri',safe(a.impact?.migration||unknown),safe(b.impact?.migration||unknown)],
+  ['Devlet müdahalesi ve yardımlar',safe(a.impact?.response||unknown),safe(b.impact?.response||unknown)],
+  ['Kaynak güvenilirliği ve yeterliliği',safe(a.sourceAssessment||'Değerlendirme bekliyor.'),safe(b.sourceAssessment||'Değerlendirme bekliyor.')],
   ['Kaynak','<a href="'+safe(a.source)+'" target="_blank" rel="noopener">Kaynağı aç</a>','<a href="'+safe(b.source)+'" target="_blank" rel="noopener">Kaynağı aç</a>']
  ];
  box.innerHTML='<div class="comparison-table-wrap"><table class="comparison-table"><thead><tr><th>Karşılaştırma ölçütü</th><th>'+safe(a.name)+'</th><th>'+safe(b.name)+'</th></tr></thead><tbody>'+rows.map(r=>'<tr><th>'+r[0]+'</th><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</tbody></table></div>'+
