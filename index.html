@@ -40,6 +40,10 @@ button{cursor:pointer;background:#17324d;color:white}
 .compare-actions{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
 .comparison-table a{color:#155b8a}
 </style>
+<style>
+.feedback-button{display:inline-block;padding:11px 16px;background:#17324d;color:white;text-decoration:none;border-radius:7px;font-weight:bold}
+.feedback-button:hover{background:#244c70}
+</style>
 </head>
 <body>
 <header><h1>İstanbul'un Afet Hafızası</h1><div>1870–1923 Arasında İstanbul'da Afetlerin Toplumsal Etkileri</div><small>Tarihî Belgelerle Dijital Afet Atlası</small></header>
@@ -84,6 +88,14 @@ button{cursor:pointer;background:#17324d;color:white}
 <a href="https://dergipark.org.tr/tr/pub/otam/article/1058746" target="_blank" rel="noopener">1870 Büyük Beyoğlu Yangını – Merve Cemile Keyvanoğlu (2017), akademik makale</a>
 </div>
 <div class="note"><strong>Araştırma sorusu</strong><br>1870-1923 yılları arasında İstanbul'da meydana gelen afetler, şehrin toplumsal yapısını, ekonomik yaşamını ve nüfus hareketlerini nasıl etkilemiştir?</div>
+
+<div class="note" id="feedback">
+<h2>Geri bildirim gönder</h2>
+<p>Atlası inceledikten sonra hata, eksik bilgi, kaynak önerisi veya geliştirme fikrinizi bizimle paylaşabilirsiniz. Geri bildirimler GitHub üzerinden iletilir ve herkese açık olabilir.</p>
+<a class="feedback-button" href="https://github.com/pro8-bittr/istanbul-afet-atlasi/issues/new?title=Atlas%20geri%20bildirimi&body=**Geri%20bildirim%20t%C3%BCr%C3%BC:**%20(Hata%20/%20Eksik%20bilgi%20/%20Kaynak%20%C3%B6nerisi%20/%20Geli%C5%9Ftirme%20fikri)%0A%0A**Hangi%20b%C3%B6l%C3%BCm%20veya%20afetle%20ilgili?**%0A%0A**A%C3%A7%C4%B1klama:**%0A%0A**Varsa%20kaynak%20ba%C4%9Flant%C4%B1s%C4%B1:**" target="_blank" rel="noopener">Geri bildirim formunu aç</a>
+<p class="small-muted">Not: Göndermeden önce kişisel telefon, adres veya başka özel bilgilerinizi yazmayın. GitHub hesabıyla giriş yapmanız gerekebilir.</p>
+</div>
+
 <footer>Bu atlas geliştirilmekte olan bir eğitim ve araştırma prototipidir. Olay kayıtları, tarihî belgeler ve akademik kaynaklarla doğrulanarak genişletilecektir. Harita altlığı © OpenStreetMap katkıcıları.</footer>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
