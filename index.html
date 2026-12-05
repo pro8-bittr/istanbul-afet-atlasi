@@ -13,6 +13,25 @@ main{max-width:1100px;margin:auto;padding:18px}
 .note{background:#fff;padding:14px;border-radius:8px;margin:14px 0;line-height:1.5}
 label{margin-right:18px;display:inline-block;padding:8px 0}
 footer{font-size:13px;color:#52606d;padding:16px}
+
+<style>
+.panel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.panel-card{background:#fff;border:1px solid #dce3e9;border-radius:9px;padding:14px}
+.panel-card h3{margin:0 0 9px;color:#17324d;font-size:17px}
+.stat-number{font-size:28px;font-weight:bold;color:#17324d}
+.bar-row{display:grid;grid-template-columns:115px 1fr 32px;gap:8px;align-items:center;margin:9px 0;font-size:14px}
+.bar-track{height:12px;background:#e8edf2;border-radius:8px;overflow:hidden}
+.bar-fill{height:100%;background:#477da5}
+input[type=range]{width:100%}
+select,button{padding:9px;border:1px solid #bac7d2;border-radius:6px;background:white;font-size:14px}
+button{cursor:pointer;background:#17324d;color:white}
+.event-list{display:grid;gap:8px;margin-top:12px}
+.event-item{padding:10px;border:1px solid #e0e6eb;border-radius:7px;background:#fff}
+.event-item button{margin-top:7px}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.small-muted{font-size:13px;color:#5b6874;line-height:1.5}
+@media(max-width:600px){.compare-grid{grid-template-columns:1fr}.bar-row{grid-template-columns:95px 1fr 25px}}
+</style>
 </style>
 </head>
 <body>
@@ -25,6 +44,35 @@ footer{font-size:13px;color:#52606d;padding:16px}
 <label><input type="checkbox" id="epidemics" checked> Salgın hastalıklar</label>
 <p>Haritadaki işaretler araştırma prototipidir. Konumlar yaklaşık gösterilmiştir; kesin olay yeri veya merkez üssü olarak yorumlanmamalıdır. Yangınlardaki bina sayıları kaynaklarda verilen tarihsel kayıtlardır; kaynaklar arasında sayım farklılıkları olabilir.</p></div>
 <div id="map"></div>
+
+<div class="note">
+<h2>Afet istatistikleri</h2>
+<p class="small-muted">Aşağıdaki sayılar atlasın mevcut kayıtlarını gösterir; İstanbul'da yaşanmış bütün afetlerin eksiksiz sayısı değildir. Kayıtların kapsamı literatür taraması ilerledikçe güncellenecektir.</p>
+<div class="panel-grid" id="summaryStats"></div>
+<div class="panel-card"><h3>Afet türlerine göre mevcut kayıtlar</h3><div id="typeChart"></div></div>
+</div>
+<div class="note">
+<h2>Zaman çizelgesi</h2>
+<p class="small-muted">Yıl aralığını değiştirerek atlas kayıtlarını kronolojik inceleyebilirsiniz.</p>
+<label for="yearRange">Başlangıç yılı: <strong id="yearValue">1870</strong></label>
+<input id="yearRange" type="range" min="1870" max="1923" value="1870">
+<div id="timelineList" class="event-list"></div>
+</div>
+<div class="note">
+<h2>İki afeti karşılaştır</h2>
+<p class="small-muted">Karşılaştırma, şu an atlas kayıtlarında bulunan açıklama ve kaynak bilgilerine dayanır. Kaynaklarda bulunmayan veriler tahmin edilmez.</p>
+<div class="compare-grid">
+<div><label for="compareA">Birinci afet</label><select id="compareA"></select></div>
+<div><label for="compareB">İkinci afet</label><select id="compareB"></select></div>
+</div>
+<div id="comparisonResult" class="panel-grid"></div>
+</div>
+<div class="note">
+<h2>Toplumsal ve ekonomik etkiler</h2>
+<p>Her afet için can kaybı, yaralanma, yapı hasarı, barınma, göç, ekonomik faaliyetler ve alınan önlemler gibi göstergeler kaynaklardan doğrulanarak kaydedilecektir. Mevcut kayıtların bazılarında bu bilgiler henüz ayrıntılı olarak bulunmadığından, doğrulanmamış sayısal değer gösterilmez.</p>
+<div class="small-muted">Araştırma geliştirme alanı: Her olayın etkileri akademik yayın, arşiv belgesi veya kurumsal kaynakla doğrulandıkça ayrı ayrı eklenecektir.</div>
+</div>
+
 <div class="note"><strong>Kaynak bağlantıları</strong><br>
 <a href="https://dergipark.org.tr/tr/pub/otam/article/1058746" target="_blank" rel="noopener">1870 Büyük Beyoğlu Yangını – Merve Cemile Keyvanoğlu (2017), akademik makale</a>
 </div>
@@ -79,4 +127,53 @@ document.getElementById('fires').addEventListener('change',e=>e.target.checked?m
 document.getElementById('quakes').addEventListener('change',e=>e.target.checked?map.addLayer(quakes):map.removeLayer(quakes));
 document.getElementById('floods').addEventListener('change',e=>e.target.checked?map.addLayer(floods):map.removeLayer(floods));
 </script>
+
+<script>
+// Atlasın mevcut kayıtlarından türetilen ortak veri görünümü.
+const atlasEvents = [
+ {year:1870,name:'1870 Büyük Beyoğlu Yangını',type:'Yangın',place:'Beyoğlu çevresi',p:[41.035,28.977],detail:'Geniş çaplı yıkım, evsiz kalanlar ve yardım komisyonları kayıtlarda yer alır.',source:'https://dergipark.org.tr/tr/pub/otam/article/1058746'},
+ {year:1894,name:'10 Temmuz 1894 İstanbul Depremi',type:'Deprem',place:'Tarihî yarımada ve çevresi',p:[41.01,28.97],detail:'Tarihî yarımada ve çevresinde yapı hasarı; insanların açık alanlarda kalması.',source:'https://www.persee.fr/doc/anatm_1297-8094_1997_num_7_1_948'},
+ ...fireRecords.map(r=>({year:Number((r.t.match(/\d{4}/)||[])[0]),name:r.t,type:'Yangın',place:'Yaklaşık konum',p:r.p,detail:r.d+' Kaydedilen hasar: '+r.n+'.',source:'https://itfaiye.ibb.gov.tr/tr/istanbul-yanginlari.html'})),
+ ...floodRecords.map(r=>({year:Number((r.t.match(/\d{4}/)||[])[0]),name:r.t,type:r.t.includes('Hortum')?'Hortum':'Sel / fırtına',place:'Yaklaşık konum',p:r.p,detail:r.d,source:r.t.startsWith('29–30 Eylül 1913')?'https://osmanliistanbulu.org/tr/images/osmanliistanbulu-10/01_103_2024_aakyildiz.pdf':'https://avesis.istanbul.edu.tr/yayin/7ba32337-af16-49dc-ab1d-8be945f457b7/istanbulda-sel-ve-firtina-1889-1924'})),
+ ...epidemicRecords.map(r=>({year:Number((r.t.match(/\d{4}/)||[])[0]),name:r.t,type:'Salgın',place:'İstanbul / yaklaşık bölge',p:r.p,detail:r.d,source:r.u}))
+].filter(e=>Number.isFinite(e.year)).sort((a,b)=>a.year-b.year);
+
+function renderStats(){
+ const types=['Yangın','Deprem','Sel / fırtına','Hortum','Salgın'];
+ const counts=types.map(t=>({type:t,count:atlasEvents.filter(e=>e.type===t || (t==='Sel / fırtına' && e.type==='Sel / fırtına')).length}));
+ document.getElementById('summaryStats').innerHTML=
+  '<div class="panel-card"><h3>Atlas kayıtları</h3><div class="stat-number">'+atlasEvents.length+'</div><div class="small-muted">Şu an listelenen olay</div></div>'+
+  '<div class="panel-card"><h3>İncelenen dönem</h3><div class="stat-number">1870–1923</div><div class="small-muted">Projenin araştırma aralığı</div></div>'+
+  '<div class="panel-card"><h3>Afet kategorileri</h3><div class="stat-number">5</div><div class="small-muted">Yangın, deprem, sel/fırtına, hortum, salgın</div></div>';
+ const max=Math.max(1,...counts.map(x=>x.count));
+ document.getElementById('typeChart').innerHTML=counts.map(x=>'<div class="bar-row"><span>'+x.type+'</span><div class="bar-track"><div class="bar-fill" style="width:'+(x.count/max*100)+'%"></div></div><strong>'+x.count+'</strong></div>').join('');
+}
+function renderTimeline(){
+ const year=Number(document.getElementById('yearRange').value);
+ document.getElementById('yearValue').textContent=year;
+ const events=atlasEvents.filter(e=>e.year>=year);
+ document.getElementById('timelineList').innerHTML=events.length?events.map(e=>'<div class="event-item"><strong>'+e.year+' – '+e.name+'</strong><div class="small-muted">'+e.type+' · '+e.place+'</div><button type="button" data-event="'+atlasEvents.indexOf(e)+'">Haritada göster</button></div>').join(''):'<div class="small-muted">Bu yıldan sonra listelenmiş kayıt bulunmuyor.</div>';
+ document.querySelectorAll('[data-event]').forEach(b=>b.addEventListener('click',()=>{const e=atlasEvents[Number(b.dataset.event)];map.setView(e.p,13);}));
+}
+function fillComparisons(){
+ const opts=atlasEvents.map((e,i)=>'<option value="'+i+'">'+e.year+' – '+e.name+'</option>').join('');
+ document.getElementById('compareA').innerHTML=opts;
+ document.getElementById('compareB').innerHTML=opts;
+ document.getElementById('compareB').selectedIndex=Math.min(1,atlasEvents.length-1);
+ renderComparison();
+}
+function renderComparison(){
+ const a=atlasEvents[Number(document.getElementById('compareA').value)];
+ const b=atlasEvents[Number(document.getElementById('compareB').value)];
+ const box=document.getElementById('comparisonResult');
+ if(!a||!b){box.textContent='Karşılaştırılacak yeterli kayıt yok.';return;}
+ box.innerHTML=[a,b].map(e=>'<div class="panel-card"><h3>'+e.name+'</h3><p><strong>Yıl:</strong> '+e.year+'</p><p><strong>Tür:</strong> '+e.type+'</p><p><strong>Bölge:</strong> '+e.place+'</p><p>'+e.detail+'</p><p class="small-muted"><a href="'+e.source+'" target="_blank" rel="noopener">Kaynağı aç</a></p><button type="button" data-focus="'+atlasEvents.indexOf(e)+'">Haritada göster</button></div>').join('');
+ box.querySelectorAll('[data-focus]').forEach(btn=>btn.addEventListener('click',()=>{const e=atlasEvents[Number(btn.dataset.focus)];map.setView(e.p,13);}));
+}
+document.getElementById('yearRange').addEventListener('input',renderTimeline);
+document.getElementById('compareA').addEventListener('change',renderComparison);
+document.getElementById('compareB').addEventListener('change',renderComparison);
+renderStats();renderTimeline();fillComparisons();
+</script>
+
 </body></html>
