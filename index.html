@@ -31,6 +31,15 @@ button{cursor:pointer;background:#17324d;color:white}
 .small-muted{font-size:13px;color:#5b6874;line-height:1.5}
 @media(max-width:600px){.compare-grid{grid-template-columns:1fr}.bar-row{grid-template-columns:95px 1fr 25px}}
 </style>
+<style>
+.comparison-table-wrap{overflow-x:auto;margin-top:12px}
+.comparison-table{width:100%;border-collapse:collapse;background:white;font-size:14px;line-height:1.5}
+.comparison-table th,.comparison-table td{border:1px solid #dce3e9;padding:11px;vertical-align:top;text-align:left;min-width:145px}
+.comparison-table thead th{background:#17324d;color:white}
+.comparison-table tbody th{background:#edf2f6;min-width:135px}
+.compare-actions{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.comparison-table a{color:#155b8a}
+</style>
 </head>
 <body>
 <header><h1>İstanbul'un Afet Hafızası</h1><div>1870–1923 Arasında İstanbul'da Afetlerin Toplumsal Etkileri</div><small>Tarihî Belgelerle Dijital Afet Atlası</small></header>
@@ -165,7 +174,20 @@ function renderComparison(){
  const b=atlasEvents[Number(document.getElementById('compareB').value)];
  const box=document.getElementById('comparisonResult');
  if(!a||!b){box.textContent='Karşılaştırılacak yeterli kayıt yok.';return;}
- box.innerHTML=[a,b].map(e=>'<div class="panel-card"><h3>'+e.name+'</h3><p><strong>Yıl:</strong> '+e.year+'</p><p><strong>Tür:</strong> '+e.type+'</p><p><strong>Bölge:</strong> '+e.place+'</p><p>'+e.detail+'</p><p class="small-muted"><a href="'+e.source+'" target="_blank" rel="noopener">Kaynağı aç</a></p><button type="button" data-focus="'+atlasEvents.indexOf(e)+'">Haritada göster</button></div>').join('');
+ const safe=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const impact=e=>e.detail||'Bu kayıt için açıklama henüz tamamlanmadı.';
+ const numeric=e=>e.damage||'Kaynakta doğrulanmış karşılaştırılabilir sayı girilmemiş.';
+ const rows=[
+  ['Tarih / yıl',safe(a.year),safe(b.year)],
+  ['Afet türü',safe(a.type),safe(b.type)],
+  ['Bölge',safe(a.place),safe(b.place)],
+  ['Kaydedilen etkiler',safe(impact(a)),safe(impact(b))],
+  ['Sayısal hasar bilgisi',safe(numeric(a)),safe(numeric(b))],
+  ['Kaynak','<a href="'+safe(a.source)+'" target="_blank" rel="noopener">Kaynağı aç</a>','<a href="'+safe(b.source)+'" target="_blank" rel="noopener">Kaynağı aç</a>']
+ ];
+ box.innerHTML='<div class="comparison-table-wrap"><table class="comparison-table"><thead><tr><th>Karşılaştırma ölçütü</th><th>'+safe(a.name)+'</th><th>'+safe(b.name)+'</th></tr></thead><tbody>'+rows.map(r=>'<tr><th>'+r[0]+'</th><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</tbody></table></div>'+
+ '<div class="compare-actions"><button type="button" data-focus="'+atlasEvents.indexOf(a)+'">1. afeti haritada göster</button><button type="button" data-focus="'+atlasEvents.indexOf(b)+'">2. afeti haritada göster</button></div>'+
+ '<p class="small-muted"><strong>Karşılaştırma notu:</strong> Bu iki kaydın afet türü '+(a.type===b.type?'aynıdır.':'birbirinden farklıdır.')+' Aralarındaki yıl farkı '+Math.abs(a.year-b.year)+' yıldır. Etkiler, yalnızca yukarıdaki kaynak açıklamalarında bulunan bilgilerle sınırlıdır; kaynakta yer almayan veriler eksik olarak gösterilir, tahmin edilmez.</p>';
  box.querySelectorAll('[data-focus]').forEach(btn=>btn.addEventListener('click',()=>{const e=atlasEvents[Number(btn.dataset.focus)];map.setView(e.p,13);}));
 }
 document.getElementById('yearRange').addEventListener('input',renderTimeline);
