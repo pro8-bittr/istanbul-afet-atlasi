@@ -22,6 +22,7 @@ footer{font-size:13px;color:#52606d;padding:16px}
 <label><input type="checkbox" id="fires" checked> Büyük şehir yangınları</label>
 <label><input type="checkbox" id="quakes" checked> Depremler</label>
 <label><input type="checkbox" id="floods" checked> Seller, fırtınalar ve hortumlar</label>
+<label><input type="checkbox" id="epidemics" checked> Salgın hastalıklar</label>
 <p>Haritadaki işaretler araştırma prototipidir. Konumlar yaklaşık gösterilmiştir; kesin olay yeri veya merkez üssü olarak yorumlanmamalıdır. Yangınlardaki bina sayıları kaynaklarda verilen tarihsel kayıtlardır; kaynaklar arasında sayım farklılıkları olabilir.</p></div>
 <div id="map"></div>
 <div class="note"><strong>Kaynak bağlantıları</strong><br>
@@ -34,7 +35,7 @@ footer{font-size:13px;color:#52606d;padding:16px}
 <script>
 const map=L.map('map').setView([41.025,28.98],11);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
-const fires=L.layerGroup().addTo(map), quakes=L.layerGroup().addTo(map), floods=L.layerGroup().addTo(map);
+const fires=L.layerGroup().addTo(map), quakes=L.layerGroup().addTo(map), floods=L.layerGroup().addTo(map), epidemics=L.layerGroup().addTo(map);
 L.marker([41.035,28.977]).bindPopup('<b>1870 Büyük Beyoğlu Yangını</b><br>Yangın, Beyoğlu çevresinde geniş çaplı yıkıma yol açtı; çok sayıda kişi evsiz ve maddi açıdan zor durumda kaldı. Osmanlı yönetimi yardım komisyonları kurdu ve dış yardımları kabul etti.<br><small>Konum yaklaşık gösterilmiştir. Kaynak: Merve Cemile Keyvanoğlu (2017).</small><br><a href="https://dergipark.org.tr/tr/pub/otam/article/1058746" target="_blank" rel="noopener">Akademik makaleyi aç</a>').addTo(fires);
 L.marker([41.01,28.97]).bindPopup('<b>10 Temmuz 1894 İstanbul Depremi</b><br>Depremde tarihî yarımadada ve çevresinde çok sayıda yapı hasar gördü. Fatih, Edirnekapı, Topkapı ve Balat ağır etkilenen semtler arasındaydı. İnsanların açık alanlara çıkması ve bazı günler dışarıda kalması dönemin toplumsal etkilerindendi. İşaret, hasar alan geniş bölgeyi temsilen konmuştur; merkez üssü değildir.<br><small>Kaynak: Ambraseys, The Marmara Sea Earthquake of 10 July 1894 (1997).</small><br><a href="https://www.persee.fr/doc/anatm_1297-8094_1997_num_7_1_948" target="_blank" rel="noopener">Akademik makaleyi aç</a>').addTo(quakes);
 
@@ -62,6 +63,17 @@ const floodRecords = [
  {p:[41.02,28.97],t:'1–2 Ağustos 1914 – Fırtına ve Sel',d:'Önder Kocatürk’ün çalışmasında 1–2 Ağustos 1914 tarihlerinde fırtına ve selin İstanbul’a yeniden etkili olduğu ayrı bir olay olarak kaydedilir. Ayrıntılı yer ve hasar bilgileri kaynak metinden ayrıca doğrulanmalıdır. İşaret temsili konumdadır.',s:'Önder Kocatürk, İstanbul’da Sel ve Fırtına (1889-1924), III. Bölüm.'}
 ];
 floodRecords.forEach(r => L.marker(r.p).bindPopup('<b>'+r.t+'</b><br>'+r.d+'<br><small>Konum yaklaşık/temsili gösterilmiştir. Kaynak: '+r.s+'</small><br><a href="https://avesis.istanbul.edu.tr/yayin/7ba32337-af16-49dc-ab1d-8be945f457b7/istanbulda-sel-ve-firtina-1889-1924" target="_blank" rel="noopener">Önder Kocatürk’ün araştırma kitabı (1889–1924)</a>' + (r.t.startsWith('29–30 Eylül 1913') ? '<br><a href="https://osmanliistanbulu.org/tr/images/osmanliistanbulu-10/01_103_2024_aakyildiz.pdf" target="_blank" rel="noopener">Ali Akyıldız’ın akademik makalesini aç (PDF)</a>' : '') + (r.t.startsWith('19 Temmuz 1914') ? '<br><a href="https://avesis.istanbul.edu.tr/onder.kocaturk/yayinlar" target="_blank" rel="noopener">1914 hortumu üzerine hakemli makale kaydı</a>' : '')).addTo(floods));
+
+
+const epidemicRecords = [
+ {p:[41.03,28.97],t:'1871 – İstanbul Kolera Salgını',d:'1871 yazında İstanbul’da, özellikle Kasımpaşa çevresinde kolera vakaları görüldü. Dönem gazetelerine dayanan araştırmada Kasımpaşa Deresi’nin kirli sularıyla ilişki kurulduğu, bölgenin karantinaya alındığı ve derenin ıslahına yönelik çalışmaların gündeme geldiği aktarılır. Bu kayıt, salgın ile kent altyapısı ve gündelik yaşam arasındaki ilişkiyi incelemek için önemlidir.',s:'İstanbul Üniversitesi tez çalışması, “Hastalıklar ve Salgınlar” bölümü; Nuran Yıldırım, “Salgın Afetlerinde İstanbul”.',u:'https://nek.istanbul.edu.tr/ekos/TEZ/53807.pdf'},
+ {p:[41.03,28.97],t:'1893–1895 – İstanbul Kolera Salgınları',d:'İstanbul’da 1893–1894 ve 1895 yıllarında kolera salgınları yaşandı. Araştırmalar, salgınların mahalleler arasında eşit dağılmadığını; altyapı, çevre koşulları ve temiz suya erişim gibi etkenlerin önem taşıdığını gösteriyor. Alınan sağlık önlemleri, kentin altyapı eksikliklerinin fark edilmesine ve sağlık yönetiminin dönüşümüne katkı sağladı.',s:'Mesut Ayar, Osmanlı Devleti’nde Kolera Salgını: İstanbul Örneği (1892–1895); K. Mehmet Kentel (2023).',u:'https://dergipark.org.tr/en/pub/ttakademi/article/1275462'},
+ {p:[41.02,28.97],t:'1910–1911 – İstanbul Kolera Salgını',d:'Kolera 1910 yazında yeniden İstanbul’a ulaştı; karantina ve geçici hastane uygulamalarına başvuruldu. Araştırmalarda 1910 ve 1911 yılları için vaka ve ölüm verileri aktarılır; ancak farklı kaynakların dönem aralığı ve sayım yöntemi değişebildiğinden bu atlas kaydında tek bir toplam sayı verilmemiştir. Salgın, sağlık altyapısı, liman denetimleri ve ticaretin sürdürülmesi arasındaki gerilimi gösterir.',s:'Mesut Ayar, Osmanlı Devleti’nde Kolera Salgını: İstanbul Örneği (1892–1895); Ahmet Asker (2021), Osmanlı liman kentlerinde kolera.',u:'https://dergipark.org.tr/tr/pub/iuoba/article/781442'},
+ {p:[41.02,28.97],t:'1918–1920 – İspanyol Gribi (İnfluenza) Pandemisi',d:'İspanyol gribi İstanbul’u da etkiledi. Dönemin Vakit gazetesi haberlerini ve sağlık otoritelerinin açıklamalarını inceleyen akademik çalışma; hastalık ve ölüm oranlarında artış, ağır klinik vakalar, yanlış bilgilendirme ve etkili korunma/tedavi yöntemlerinin sınırlı kalması gibi sonuçları ortaya koyuyor. 1920 başındaki bazı vakaların niteliği konusunda kaynaklarda ihtiyat payı bulunduğundan dönem aralığı yaklaşık verilmiştir.',s:'M. Kemal Temel (2020), “The 1918 Spanish Flu Pandemic in the Ottoman Capital, Istanbul”.',u:'https://pubmed.ncbi.nlm.nih.gov/32208113/'}
+];
+epidemicRecords.forEach(r => L.marker(r.p).bindPopup('<b>'+r.t+'</b><br>'+r.d+'<br><small>Konum İstanbul’u/ilgili bölgeyi temsilen yaklaşık gösterilmiştir. Kaynak: '+r.s+'</small><br><a href="'+r.u+'" target="_blank" rel="noopener">Akademik kaynağı aç</a>').addTo(epidemics));
+
+document.getElementById('epidemics').addEventListener('change',e=>e.target.checked?map.addLayer(epidemics):map.removeLayer(epidemics));
 
 document.getElementById('fires').addEventListener('change',e=>e.target.checked?map.addLayer(fires):map.removeLayer(fires));
 document.getElementById('quakes').addEventListener('change',e=>e.target.checked?map.addLayer(quakes):map.removeLayer(quakes));
