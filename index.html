@@ -140,7 +140,7 @@ document.getElementById('floods').addEventListener('change',e=>e.target.checked?
 const atlasEvents = [
  {year:1870,name:'1870 Büyük Beyoğlu Yangını',type:'Yangın',place:'Beyoğlu çevresi',p:[41.035,28.977],detail:'Geniş çaplı yıkım, evsiz kalanlar ve yardım komisyonları kayıtlarda yer alır.',source:'https://dergipark.org.tr/tr/pub/otam/article/1058746'},
  {year:1894,name:'10 Temmuz 1894 İstanbul Depremi',type:'Deprem',place:'Tarihî yarımada ve çevresi',p:[41.01,28.97],detail:'Tarihî yarımada ve çevresinde yapı hasarı; insanların açık alanlarda kalması.',source:'https://www.persee.fr/doc/anatm_1297-8094_1997_num_7_1_948'},
- ...fireRecords.map(r=>({year:Number((r.t.match(/\d{4}/)||[])[0]),name:r.t,type:'Yangın',place:'Yaklaşık konum',p:r.p,detail:r.d+' Kaydedilen hasar: '+r.n+'.',source:'https://itfaiye.ibb.gov.tr/tr/istanbul-yanginlari.html'})),
+ ...fireRecords.map(r=>({year:Number((r.t.match(/\d{4}/)||[])[0]),name:r.t,type:'Yangın',place:'Yaklaşık konum',p:r.p,detail:r.d+' Kaydedilen hasar: '+r.n+'.',damage:r.n,source:'https://itfaiye.ibb.gov.tr/tr/istanbul-yanginlari.html'})),
  ...floodRecords.map(r=>({year:Number((r.t.match(/\d{4}/)||[])[0]),name:r.t,type:r.t.includes('Hortum')?'Hortum':'Sel / fırtına',place:'Yaklaşık konum',p:r.p,detail:r.d,source:r.t.startsWith('29–30 Eylül 1913')?'https://osmanliistanbulu.org/tr/images/osmanliistanbulu-10/01_103_2024_aakyildiz.pdf':'https://avesis.istanbul.edu.tr/yayin/7ba32337-af16-49dc-ab1d-8be945f457b7/istanbulda-sel-ve-firtina-1889-1924'})),
  ...epidemicRecords.map(r=>({year:Number((r.t.match(/\d{4}/)||[])[0]),name:r.t,type:'Salgın',place:'İstanbul / yaklaşık bölge',p:r.p,detail:r.d,source:r.u}))
 ].filter(e=>Number.isFinite(e.year)).sort((a,b)=>a.year-b.year);
